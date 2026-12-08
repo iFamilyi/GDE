@@ -1,6 +1,5 @@
 {
     "hash_code_length": 32,
-    "inc_bits_length": 4,
     "prefix": "",
     "dataset": "imageneta",
     "memory_size": 0,
@@ -13,7 +12,6 @@
     "backbone_type": "vit_base_patch16_224_multi_adapter",
     "device": ["0"],
     "seed": [1993],
-    "use_simplecil": false,
 
     "tuned_epoch":100,
     "init_lr":0.005,
@@ -32,7 +30,5 @@
     "model_dir": "save_model/imageneta/",
     "resume": false,
     "scheduler": "cosine",
-    "LDC": true,
-    "plot_tsne": false,
     "lambda_ema": 0.3
 }

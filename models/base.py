@@ -22,7 +22,6 @@ class BaseLearner(object):
         self._data_memory, self._targets_memory = np.array([]), np.array([])
 
         self._hash_code_length = args["hash_code_length"]
-        self._inc_bits_length = args["inc_bits_length"]
 
         self._memory_size = args["memory_size"]
         self._memory_per_class = args.get("memory_per_class", None)
@@ -63,10 +62,10 @@ class BaseLearner(object):
             self._reduce_exemplar(data_manager, per_class)
             self._construct_exemplar(data_manager, per_class)
 
-    def tsne(self,showcenters=False,Normalize=False):
+    def plot_umap(self,showcenters=False,Normalize=False):
         import umap
         import matplotlib.pyplot as plt
-        print('now draw tsne results of extracted features.')
+        print('Drawing UMAP results for extracted features.')
         tot_classes=self._total_classes
         test_dataset = self.data_manager.get_dataset(np.arange(0, tot_classes), source='test', mode='test')
         valloader = DataLoader(test_dataset, batch_size=batch_size, shuffle=False, num_workers=4)
@@ -92,7 +91,7 @@ class BaseLearner(object):
         if showcenters:
             plt.scatter(clssscenters[:,0],clssscenters[:,1],marker='*',s=50,c=centerlabels,cmap=plt.cm.get_cmap("tab20"),edgecolors='black')
         
-        plt.savefig(str(self.args['model_name'])+str(tot_classes)+'tsne.pdf')
+        plt.savefig(str(self.args['model_name'])+str(tot_classes)+'umap.pdf')
         plt.close()
 
 

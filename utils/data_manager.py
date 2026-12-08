@@ -183,8 +183,8 @@ class DataManager(object):
             new_idxes = np.where(np.logical_and(y >= low_range, y < high_range))[0]
         return x[new_idxes], y[new_idxes]
 
-    def getlen(self, index):
-        """获取某个类别的训练样本数量"""
+    def get_class_sample_count(self, index):
+        """Return the number of training samples for a class."""
         y = self._train_targets
         return np.sum(y == index)
     

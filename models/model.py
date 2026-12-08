@@ -229,9 +229,9 @@ class Learner(BaseLearner):
                 R_inv = self._inverse_fp64(cov_proj[i])
                 P_i = R_inv @ crs_proj[i] + torch.eye(self._network.feature_dim).to(self._device)
                 self.projections[i] = lambda_ema * P_i + (1-lambda_ema) * self.projections[i] @ self.projections[-1]
-                self._computer_error(self.projections[i], i)
+                self._log_projection_error(self.projections[i], i)
                 
-            self._computer_error(self.projections[-1], self._cur_task-1)
+            self._log_projection_error(self.projections[-1], self._cur_task-1)
 
             del cov_proj, crs_proj
             torch.cuda.empty_cache()
@@ -259,7 +259,7 @@ class Learner(BaseLearner):
             self._network.update_fc(self.hashing_layer)
 
 
-    def _computer_error(self, Delta, cur_task):
+    def _log_projection_error(self, Delta, cur_task):
         
         if cur_task == 0:
             start = 0
@@ -360,7 +360,7 @@ class Learner(BaseLearner):
         return P
 
     def _init_train(self, train_loader, test_loader, optimizer, scheduler):
-        criterion = Ori_Loss(self._hash_code_length)  # loss
+        criterion = InitialLoss(self._hash_code_length)  # loss
 
         prog_bar = tqdm(range(self.args["tuned_epoch"]))
         for _, epoch in enumerate(prog_bar):
@@ -415,7 +415,7 @@ class Learner(BaseLearner):
 
 
     def _update_representation(self, train_loader, test_loader, optimizer, scheduler):
-        criterion = Inc_Loss(self._hash_code_length, self._projector_loss)
+        criterion = IncrementalLoss(self._hash_code_length, self._projector_loss)
 
         prog_bar = tqdm(range(self.args["tuned_epoch"]))
         for _, epoch in enumerate(prog_bar):
@@ -498,9 +498,9 @@ class Learner(BaseLearner):
         return epoch_hash_protos
 
     
-class Ori_Loss(nn.Module):
+class InitialLoss(nn.Module):
     def __init__(self, code_length, eps=1e-6):
-        super(Ori_Loss, self).__init__()
+        super(InitialLoss, self).__init__()
         self.code_length = code_length
         self.eps = eps
 
@@ -518,9 +518,9 @@ class Ori_Loss(nn.Module):
 
 
 
-class Inc_Loss(nn.Module):
+class IncrementalLoss(nn.Module):
     def __init__(self, code_length, projector=None, eps=1e-6):
-        super(Inc_Loss, self).__init__()
+        super(IncrementalLoss, self).__init__()
         self.code_length = code_length
         self.eps = eps
         self.projector = projector
