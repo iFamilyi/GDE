@@ -331,18 +331,21 @@ class VisionTransformer(nn.Module):
         
 
         
-def vit_base_patch16_224_multi_adapter(pretrained=False, **kwargs):
+def vit_base_patch16_224_multi_adapter(pretrained=True, **kwargs):
     model = VisionTransformer(patch_size=16, embed_dim=768, depth=12, num_heads=12, mlp_ratio=4, qkv_bias=True,
         norm_layer=partial(nn.LayerNorm, eps=1e-6), **kwargs)
 
-    # checkpoint_model = torch.load('./pretrained_models/B_16-i21k-300ep-lr_0.001-aug_medium1-wd_0.1-do_0.0-sd_0.0.npz')
-    checkpoint_model=timm.create_model("vit_base_patch16_224", pretrained=False, num_classes=0)
-    from safetensors.torch import load_file
-    checkpoint_state_dict = load_file("/models_save/vit_base_patch16_224.augreg2_in21k_ft_in1k/model.safetensors")
+    # checkpoint_model=timm.create_model("vit_base_patch16_224", pretrained=False, num_classes=0)
+    # from safetensors.torch import load_file
+    # checkpoint_state_dict = load_file("/models_save/vit_base_patch16_224.augreg2_in21k_ft_in1k/model.safetensors")
 
-    checkpoint_state_dict = {k: v for k, v in checkpoint_state_dict.items() if not k.startswith('head.')}
-    checkpoint_model.load_state_dict(checkpoint_state_dict, strict=False)
-
+    # checkpoint_state_dict = {k: v for k, v in checkpoint_state_dict.items() if not k.startswith('head.')}
+    # checkpoint_model.load_state_dict(checkpoint_state_dict, strict=False)
+    checkpoint_model = timm.create_model(
+        "vit_base_patch16_224.augreg2_in21k_ft_in1k",
+        pretrained=True,
+        num_classes=0,
+    )
     state_dict = checkpoint_model.state_dict()
 
     for key in list(state_dict.keys()):
